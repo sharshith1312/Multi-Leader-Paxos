@@ -1,0 +1,129 @@
+syntax = "proto3";
+
+package paxos;
+
+// Services
+service PaxosService {
+    rpc Prepare(PrepareRequest) returns (AckResponse);
+    rpc Accept(AcceptRequest) returns (AcceptedResponse);
+    rpc Commit(CommitRequest) returns (CommitResponse);
+    rpc SyncMissingBlocks(SyncRequest) returns (SyncResponse);
+    rpc SubmitTransaction(TransactionRequest) returns (TransactionResponse);
+    rpc GetBalance(BalanceRequest) returns (BalanceResponse);
+    rpc GetLocalLog(ServerInfoRequest) returns (LocalLogResponse);
+    rpc GetDatastore(ServerInfoRequest) returns (DatastoreResponse);
+}
+
+// Basic data structures
+message Transaction {
+    string id = 1;
+    string sender = 2;
+    string receiver = 3;
+    double amount = 4;
+    int64 timestamp = 5;
+    int64 sequence_number = 6;
+    string server_id = 7; 
+}
+
+message BallotNumber {
+    int32 round_id = 1;
+    int32 proposer_id = 2;
+}
+
+message Block {
+    int32 block_id = 1;
+    BallotNumber ballot_number = 2;
+    repeated Transaction transactions = 3;
+}
+
+// Paxos protocol messages
+message PrepareRequest {
+    BallotNumber ballot_id = 1;
+    int32 last_committed_block_id = 2;
+    int32 server_id = 3;
+}
+
+message AckResponse {
+    BallotNumber ballot_id = 1;
+    BallotNumber accept_num = 2;
+    Block accept_val = 3;
+    repeated Transaction local_log = 4;
+    int32 last_block_id = 5;
+    bool success = 6;
+    string error_message = 7;
+    bool is_outdated = 8;
+}
+
+message AcceptRequest {
+    BallotNumber ballot_id = 1;
+    Block major_block = 2;
+    int32 server_id = 3;
+    int32 last_committed_block_id = 4;
+}
+
+message AcceptedResponse {
+    BallotNumber ballot_id = 1;
+    bool success = 2;
+    string error_message = 3;
+}
+
+message CommitRequest {
+    BallotNumber ballot_id = 1;
+    Block major_block = 2;
+    int32 server_id = 3;
+    int32 last_committed_block_id = 4;
+}
+
+message CommitResponse {
+    bool success = 1;
+    string error_message = 2;
+}
+
+// Sync and recovery messages
+message SyncRequest {
+    int32 last_known_block_id = 1;
+    int32 server_id = 2;
+}
+
+message SyncResponse {
+    repeated Block missing_blocks = 1;
+    bool success = 2;
+    string error_message = 3;
+}
+
+// Client interaction messages
+message TransactionRequest {
+    Transaction transaction = 1;
+}
+
+message TransactionResponse {
+    bool success = 1;
+    string error_message = 2;
+    bool consensus_triggered = 3;
+}
+
+message BalanceRequest {
+    string client_id = 1;
+}
+
+message BalanceResponse {
+    double balance = 1;
+    bool success = 2;
+    string error_message = 3;
+}
+
+message ServerInfoRequest {
+    string server_id = 1;
+}
+
+message LocalLogResponse {
+    repeated Transaction transactions = 1;
+    bool success = 2;
+    string error_message = 3;
+}
+
+message DatastoreResponse {
+    repeated Block blocks = 1;
+    bool success = 2;
+    string error_message = 3;
+}

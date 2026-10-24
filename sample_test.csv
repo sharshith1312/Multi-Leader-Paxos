@@ -1,0 +1,5 @@
+server_id,sender,receiver,amount
+S1,A,B,30
+S1,A,C,20
+S2,B,C,20
+S3,C,A,30

@@ -1,0 +1,31 @@
+# Python virtual environments
+.venv/
+venv/
+env/
+
+# Python bytecode and tooling caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Coverage and build artifacts
+.coverage
+.coverage.*
+htmlcov/
+build/
+dist/
+*.egg-info/
+
+# Runtime logs
+logs/*.log
+
+# Runtime-generated databases and state snapshots
+db/*.db
+db/*_balances.json
+
+# Local environment and OS files
+.env
+.env.*
+.DS_Store
